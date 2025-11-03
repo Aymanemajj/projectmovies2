@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { useMovies } from '../context/MovieContext';
+import MovieCarousel3D from '../components/MovieCarousel3D';
 
 // Composant pour afficher les étoiles
 const StarRating = ({ rating }) => {
@@ -43,6 +44,8 @@ function Home() {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [view3D, setView3D] = useState(false);
+  const [selectedMovie, setSelectedMovie] = useState(null);
   const { customMovies, deleteCustomMovie } = useMovies();
 
   useEffect(() => {
@@ -71,12 +74,55 @@ function Home() {
     fetchMovies();
   }, [customMovies]);
 
+  const handleMovieClick = (movie) => {
+    setSelectedMovie(movie);
+    if (!movie.custom) {
+      // Could navigate to details page or show modal
+      console.log('Selected movie:', movie);
+    }
+  };
+
   if (loading) return <div className="text-center text-2xl">Chargement...</div>;
   if (error) return <div className="text-center text-red-500 text-2xl">{error}</div>;
 
+  // 3D View
+  if (view3D) {
+    return (
+      <div className="relative">
+        {/* Toggle button */}
+        <button
+          onClick={() => setView3D(false)}
+          className="absolute top-4 right-4 z-10 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all duration-300 flex items-center gap-2"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+          </svg>
+          Vue Grille
+        </button>
+        
+        <MovieCarousel3D movies={movies} onMovieClick={handleMovieClick} />
+      </div>
+    );
+  }
+
+  // 2D Grid View
   return (
     <div className="p-8">
-      <h1 className="text-3xl font-bold mb-8 text-red-600">Films Populaires</h1>
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-bold text-red-600">Films Populaires</h1>
+        
+        {/* Toggle button */}
+        <button
+          onClick={() => setView3D(true)}
+          className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg shadow-lg transition-all duration-300 flex items-center gap-2"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+            <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
+          </svg>
+          Vue 3D
+        </button>
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
         {movies.map((movie) => (
           <div key={movie.id} className="relative group">
